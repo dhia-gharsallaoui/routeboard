@@ -116,7 +116,7 @@ metadata:
     routeboard.io/hidden: "true"                 # Hide from dashboard
     routeboard.io/url: "https://custom.url"      # Override computed URL
     routeboard.io/health: "false"                # Exclude from health checks (route stays listed)
-    routeboard.io/health-path: "/health"         # Path probed by the health check (default: the route URL as-is)
+    routeboard.io/health-path: "/health"         # Path probed by the health check, relative to the host root: it replaces the route path and query (default: the route URL as-is)
     routeboard.io/health-method: "GET"           # Method used by the health check: HEAD, GET or OPTIONS (default: HEAD)
 ```
 
@@ -135,6 +135,8 @@ routes:
     icon: si:grafana               # optional
     order: 1                       # optional
     health: true                   # optional, default true
+    healthPath: /api/health        # optional, replaces the url path and query (default: the url as-is)
+    healthMethod: GET              # optional: HEAD, GET or OPTIONS (default: HEAD)
 ```
 
 Set `ROUTEBOARD_KUBE_ENABLED=false` to run fully standalone. The file is
@@ -146,7 +148,7 @@ read once at startup; restart the service after editing it.
 Kubernetes API ──> Informers ──> Route Store ──> SSE Broker ──> React SPA
                    (Ingress)     (in-memory)     (push)        (real-time)
                    (HTTPRoute)       │
-                                     └──> Health Checker (periodic HEAD requests)
+                                     └──> Health Checker (periodic HTTP requests)
 ```
 
 - **Backend**: Go with `client-go` informers — native Kubernetes integration, no polling

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -23,6 +24,10 @@ type entry struct {
 	Icon        string `yaml:"icon"`
 	Order       int    `yaml:"order"`
 	Health      *bool  `yaml:"health"`
+	// HealthPath and HealthMethod mirror the routeboard.io/health-path and
+	// routeboard.io/health-method annotations.
+	HealthPath   string `yaml:"healthPath"`
+	HealthMethod string `yaml:"healthMethod"`
 }
 
 type file struct {
@@ -63,6 +68,11 @@ func Load(path string) ([]*model.Route, error) {
 			return nil, fmt.Errorf("static route %q: invalid url %q", e.Name, e.URL)
 		}
 
+		healthPath, healthMethod, err := healthProbe(e)
+		if err != nil {
+			return nil, err
+		}
+
 		title := e.Title
 		if title == "" {
 			title = e.Name
@@ -85,9 +95,36 @@ func Load(path string) ([]*model.Route, error) {
 			Order:          e.Order,
 			Health:         model.HealthUnknown,
 			HealthDisabled: e.Health != nil && !*e.Health,
+			HealthPath:     healthPath,
+			HealthMethod:   healthMethod,
 			CreatedAt:      now,
 			UpdatedAt:      now,
 		})
 	}
 	return routes, nil
+}
+
+// healthProbe validates the optional health path and method of an entry.
+// Empty values are returned as-is so the health checker applies its defaults.
+// Unlike annotations, which ignore bad values, a bad value here is an error:
+// the file is read once at startup, so failing fast is the only feedback.
+func healthProbe(e entry) (path, method string, err error) {
+	if raw := strings.TrimSpace(e.HealthPath); raw != "" {
+		// Validate the normalised value: parsing the raw one would read
+		// "health:check" as a scheme and reject a perfectly valid path.
+		path = model.NormalizeHealthPath(raw)
+		u, perr := url.Parse(path)
+		if perr != nil || u.Host != "" || u.Fragment != "" || strings.Contains(raw, "://") {
+			return "", "", fmt.Errorf("static route %q: invalid healthPath %q (must be a path with an optional query, not a URL)", e.Name, e.HealthPath)
+		}
+	}
+
+	if strings.TrimSpace(e.HealthMethod) != "" {
+		method = model.NormalizeHealthMethod(e.HealthMethod)
+		if method == "" {
+			return "", "", fmt.Errorf("static route %q: invalid healthMethod %q (use HEAD, GET or OPTIONS)", e.Name, e.HealthMethod)
+		}
+	}
+
+	return path, method, nil
 }
