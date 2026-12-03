@@ -1,0 +1,16 @@
+{
+	"name": "routeboard-e2e",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"test:standalone": "E2E_TARGET=standalone playwright test",
+		"test:kube": "E2E_TARGET=kube playwright test",
+		"report": "playwright show-report"
+	},
+	"devDependencies": {
+		"@playwright/test": "1.65.2",
+		"@types/node": "^24.10.1",
+		"typescript": "~5.9.3"
+	}
+}

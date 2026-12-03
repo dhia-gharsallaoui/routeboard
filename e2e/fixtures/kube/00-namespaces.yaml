@@ -1,0 +1,16 @@
+# Namespaces used by the kube e2e tier. Nothing here needs a controller:
+# RouteBoard only reads Ingress, HTTPRoute and Gateway specs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: media
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: networking

@@ -1,0 +1,27 @@
+# The listener names carry no hint about TLS on purpose ("edge", "web"), so a
+# correct scheme proves RouteBoard read the Gateway (RBAC + cross-namespace
+# lookup) rather than guessing from the parentRef.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shared
+  namespace: networking
+spec:
+  gatewayClassName: e2e
+  listeners:
+    - name: web
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: edge
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: e2e-cert
+      allowedRoutes:
+        namespaces:
+          from: All

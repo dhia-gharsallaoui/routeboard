@@ -1,4 +1,4 @@
-.PHONY: build run test lint clean dev web-dev web-build docker-build helm-lint helm-template
+.PHONY: build run test lint clean dev web-dev web-build docker-build helm-lint helm-template e2e e2e-kube e2e-deps e2e-report
 
 BINARY  := routeboard
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
@@ -45,10 +45,26 @@ helm-lint:
 helm-template:
 	helm template routeboard deploy/helm/routeboard
 
+## End-to-end tests (local only, not run in CI). See e2e/README.md
+e2e-deps:
+	cd e2e && bun install && bunx playwright install chromium
+
+## E2E: real binary + embedded UI + fake upstreams, no cluster needed
+e2e: build e2e-deps
+	cd e2e && E2E_TARGET=standalone bunx playwright test
+
+## E2E: Docker image + Helm chart in a throwaway kind cluster (needs docker, kind, kubectl, helm)
+e2e-kube: e2e-deps
+	./e2e/scripts/kube.sh
+
+e2e-report:
+	cd e2e && bunx playwright show-report
+
 ## Clean
 clean:
-	rm -rf bin/ web/dist/ web/node_modules/ internal/server/dist/
+	rm -rf bin/ web/dist/ web/node_modules/ internal/server/dist/ e2e/node_modules/ e2e/test-results/ e2e/playwright-report/
 
-## Dev: run both Go backend and React frontend
+## Dev: backend with ~40 sample routes + UI with hot reload, no cluster needed.
+## Open the Vite URL it prints; Ctrl-C stops everything. See scripts/dev.sh
 dev:
-	@echo "Run 'make run' and 'make web-dev' in separate terminals"
+	./scripts/dev.sh

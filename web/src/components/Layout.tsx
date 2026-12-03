@@ -24,6 +24,7 @@ interface LayoutProps {
 	dark: boolean;
 	onToggleTheme: () => void;
 	searchInputRef: RefObject<HTMLInputElement | null>;
+	mobileSearchInputRef: RefObject<HTMLInputElement | null>;
 	onOpenCommandPalette: () => void;
 	children: ReactNode;
 }
@@ -45,6 +46,7 @@ export function Layout({
 	dark,
 	onToggleTheme,
 	searchInputRef,
+	mobileSearchInputRef,
 	onOpenCommandPalette,
 	children,
 }: LayoutProps) {
@@ -92,7 +94,7 @@ export function Layout({
 
 					{/* Mobile search */}
 					<div className="sm:hidden pb-3">
-						<SearchBar ref={searchInputRef} value={search} onChange={onSearchChange} />
+						<SearchBar ref={mobileSearchInputRef} value={search} onChange={onSearchChange} />
 					</div>
 				</div>
 			</header>

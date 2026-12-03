@@ -1,0 +1,140 @@
+# Annotated Ingress behind TLS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  namespace: apps
+  labels:
+    team: platform
+  annotations:
+    routeboard.io/title: "Grafana"
+    routeboard.io/description: "Dashboards and alerts"
+    routeboard.io/group: "Observability"
+    routeboard.io/order: "1"
+spec:
+  tls:
+    - hosts: [grafana.e2e.test]
+      secretName: grafana-tls
+  rules:
+    - host: grafana.e2e.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  number: 3000
+---
+# No annotations: title, group and URL are all derived. Three hosts, no TLS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: customer-portal
+  namespace: apps
+spec:
+  rules:
+    - host: portal.e2e.test
+      http: &portal
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portal
+                port:
+                  name: http
+    - host: portal-eu.e2e.test
+      http: *portal
+    - host: portal-us.e2e.test
+      http: *portal
+---
+# Points at RouteBoard's own Service so one route is reachable from inside the
+# cluster, and exercises the url, health-path and health-method annotations.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: self-check
+  namespace: apps
+  annotations:
+    routeboard.io/title: "RouteBoard"
+    routeboard.io/url: "http://routeboard.routeboard.svc.cluster.local"
+    routeboard.io/health-path: "/health"
+    routeboard.io/health-method: "GET"
+spec:
+  rules:
+    - host: self.e2e.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: routeboard
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: batch-console
+  namespace: apps
+  annotations:
+    routeboard.io/title: "Batch Console"
+    routeboard.io/health: "false"
+spec:
+  rules:
+    - host: batch.e2e.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: batch
+                port:
+                  number: 80
+---
+# Must not appear: hidden by annotation.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: secret-admin
+  namespace: apps
+  annotations:
+    routeboard.io/title: "Secret Admin"
+    routeboard.io/hidden: "true"
+spec:
+  rules:
+    - host: admin.e2e.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: admin
+                port:
+                  number: 80
+---
+# Must not appear: kube-system is in the default namespace denylist.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cluster-internal
+  namespace: kube-system
+  annotations:
+    routeboard.io/title: "Cluster Internal"
+spec:
+  rules:
+    - host: internal.e2e.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: internal
+                port:
+                  number: 80
