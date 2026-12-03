@@ -192,6 +192,40 @@ RouteBoard exposes a JSON API alongside the dashboard:
 | `GET /api/events` | SSE stream (route changes + health updates) |
 | `GET /health` | Liveness probe |
 
+## Development
+
+```bash
+make dev
+```
+
+Starts everything needed to work on the UI, with no cluster: a fake upstream, the backend in standalone mode serving the 44 sample routes in [dev/routes.yml](dev/routes.yml) (several groups, mixed health states and response times), and the Vite dev server with hot reload. Open the URL Vite prints (http://localhost:5173 by default) and edit files under `web/src`. Ctrl-C stops all of it.
+
+Use `DEV_API_PORT=9090 make dev` if port 8080 is taken, or `DEV_ROUTES=my-routes.yml make dev` to serve your own routes file.
+
+## Testing
+
+```bash
+make test       # Go unit tests
+make e2e        # browser tests against the real binary, no cluster needed (~30s)
+make e2e-kube   # browser tests against the Helm chart in a throwaway kind cluster
+```
+
+The end-to-end tests run locally and are not part of CI. See [e2e/README.md](e2e/README.md).
+
+## Contributors
+
+Thanks to everyone who has contributed to RouteBoard:
+
+<a href="https://github.com/priiiiit"><img src="https://github.com/priiiiit.png?size=96" width="48" height="48" alt="priiiiit" title="priiiiit"></a>
+<a href="https://github.com/baptiste-dauphin"><img src="https://github.com/baptiste-dauphin.png?size=96" width="48" height="48" alt="baptiste-dauphin" title="baptiste-dauphin"></a>
+<a href="https://github.com/ghoudmon"><img src="https://github.com/ghoudmon.png?size=96" width="48" height="48" alt="ghoudmon" title="ghoudmon"></a>
+
+- [@priiiiit](https://github.com/priiiiit) — health check settings in the Helm chart ([#10](https://github.com/dhia-gharsallaoui/routeboard/pull/10))
+- [@baptiste-dauphin](https://github.com/baptiste-dauphin) — all hosts shown in the detail panel for multi-host Ingresses ([#17](https://github.com/dhia-gharsallaoui/routeboard/pull/17))
+- [@ghoudmon](https://github.com/ghoudmon) — custom health check path and method ([#21](https://github.com/dhia-gharsallaoui/routeboard/pull/21))
+
+Contributions are welcome: open an issue or a pull request. The full list is on the [contributors page](https://github.com/dhia-gharsallaoui/routeboard/graphs/contributors).
+
 ## License
 
 MIT

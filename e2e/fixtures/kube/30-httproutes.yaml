@@ -1,0 +1,39 @@
+# Attached to the HTTPS listener of a Gateway in another namespace.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: jellyfin
+  namespace: media
+  annotations:
+    routeboard.io/description: "Media streaming"
+spec:
+  hostnames: [jellyfin.e2e.test]
+  parentRefs:
+    - name: shared
+      namespace: networking
+      sectionName: edge
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /}
+      backendRefs:
+        - name: jellyfin
+          port: 8096
+---
+# Attached to the plain HTTP listener of the same Gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: radio
+  namespace: media
+spec:
+  hostnames: [radio.e2e.test]
+  parentRefs:
+    - name: shared
+      namespace: networking
+      sectionName: web
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /}
+      backendRefs:
+        - name: radio
+          port: 8000

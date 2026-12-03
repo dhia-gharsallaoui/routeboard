@@ -1,0 +1,287 @@
+# Sample routes for `make dev`: enough entries, groups and health states to
+# work on the UI without a cluster. Every URL points at the fake upstream
+# (e2e/fixtures/upstream.mjs) that scripts/dev.sh starts on port 18191;
+# `delay` sets the simulated response time and /unstable fails now and then.
+routes:
+
+  # monitoring
+  - name: grafana
+    url: http://127.0.0.1:18191/healthy?delay=40
+    title: Grafana
+    description: Dashboards and alerting
+    group: monitoring
+    order: 1
+  - name: prometheus
+    url: http://127.0.0.1:18191/healthy?delay=25
+    title: Prometheus
+    description: Metrics and time series
+    group: monitoring
+    order: 2
+  - name: alertmanager
+    url: http://127.0.0.1:18191/healthy?delay=30
+    title: Alertmanager
+    description: Alert routing and silences
+    group: monitoring
+    order: 3
+  - name: loki
+    url: http://127.0.0.1:18191/unstable?delay=120
+    title: Loki
+    description: Log aggregation
+    group: monitoring
+    order: 4
+  - name: jaeger
+    url: http://127.0.0.1:18191/healthy?delay=90
+    title: Jaeger
+    description: Distributed tracing
+    group: monitoring
+    order: 5
+  - name: uptime-kuma
+    url: http://127.0.0.1:18191/healthy?delay=60
+    title: Uptime Kuma
+    description: External uptime checks
+    group: monitoring
+    order: 6
+  - name: kibana
+    url: http://127.0.0.1:18191/healthy?delay=3200
+    title: Kibana
+    description: Log search and visualisation
+    group: monitoring
+    order: 7
+
+  # platform
+  - name: argocd
+    url: http://127.0.0.1:18191/healthy?delay=70
+    title: Argo CD
+    description: GitOps continuous delivery
+    group: platform
+    order: 1
+  - name: gitea
+    url: http://127.0.0.1:18191/healthy?delay=45
+    title: Gitea
+    description: Self-hosted Git
+    group: platform
+    order: 2
+  - name: harbor
+    url: http://127.0.0.1:18191/healthy?delay=110
+    title: Harbor
+    description: Container registry
+    group: platform
+    order: 3
+  - name: jenkins
+    url: http://127.0.0.1:18191/down
+    title: Jenkins
+    description: Legacy CI, being retired
+    group: platform
+    order: 4
+  - name: sonarqube
+    url: http://127.0.0.1:18191/healthy?delay=260
+    title: SonarQube
+    description: Code quality and security scans
+    group: platform
+    order: 5
+  - name: traefik
+    url: http://127.0.0.1:18191/healthy?delay=15
+    title: Traefik
+    description: Ingress controller dashboard
+    group: platform
+    order: 6
+  - name: portainer
+    url: http://127.0.0.1:18191/healthy?delay=55
+    title: Portainer
+    description: Container management
+    group: platform
+    order: 7
+  - name: longhorn
+    url: http://127.0.0.1:18191/unstable?delay=80
+    title: Longhorn
+    description: Distributed block storage
+    group: platform
+    order: 8
+
+  # security
+  - name: vault
+    url: http://127.0.0.1:18191/secure
+    title: Vault
+    description: Secrets management, probed on its health endpoint
+    group: security
+    order: 1
+    healthPath: /secure-health
+    healthMethod: GET
+  - name: keycloak
+    url: http://127.0.0.1:18191/healthy?delay=180
+    title: Keycloak
+    description: Single sign-on
+    group: security
+    order: 2
+  - name: vaultwarden
+    url: http://127.0.0.1:18191/degraded
+    title: Vaultwarden
+    description: Team password manager
+    group: security
+    order: 3
+  - name: authelia
+    url: http://127.0.0.1:18191/degraded
+    title: Authelia
+    description: Authentication portal
+    group: security
+    order: 4
+
+  # data
+  - name: minio
+    url: http://127.0.0.1:18191/healthy?delay=35
+    title: MinIO
+    description: S3-compatible object storage
+    group: data
+    order: 1
+  - name: pgadmin
+    url: http://127.0.0.1:18191/healthy?delay=140
+    title: pgAdmin
+    description: PostgreSQL administration
+    group: data
+    order: 2
+  - name: redis-insight
+    url: http://127.0.0.1:18191/healthy?delay=20
+    title: Redis Insight
+    description: Redis browser
+    group: data
+    order: 3
+  - name: rabbitmq
+    url: http://127.0.0.1:18191/healthy?delay=65
+    title: RabbitMQ
+    description: Message broker management
+    group: data
+    order: 4
+  - name: kafka-ui
+    url: http://127.0.0.1:18191/unstable?delay=200
+    title: Kafka UI
+    description: Topics and consumer groups
+    group: data
+    order: 5
+  - name: elasticsearch
+    url: http://127.0.0.1:18191/healthy?delay=95
+    title: Elasticsearch
+    description: Search cluster
+    group: data
+    order: 6
+  - name: clickhouse
+    url: http://127.0.0.1:18191/healthy?delay=50
+    title: ClickHouse
+    description: Analytics database
+    group: data
+    order: 7
+
+  # media
+  - name: jellyfin
+    url: http://127.0.0.1:18191/healthy?delay=75
+    title: Jellyfin
+    description: Media streaming
+    group: media
+    order: 1
+  - name: plex
+    url: http://127.0.0.1:18191/healthy?delay=130
+    title: Plex
+    description: Media server
+    group: media
+    order: 2
+  - name: sonarr
+    url: http://127.0.0.1:18191/healthy?delay=45
+    title: Sonarr
+    description: TV library manager
+    group: media
+    order: 3
+  - name: radarr
+    url: http://127.0.0.1:18191/healthy?delay=45
+    title: Radarr
+    description: Movie library manager
+    group: media
+    order: 4
+  - name: immich
+    url: http://127.0.0.1:18191/healthy?delay=310
+    title: Immich
+    description: Photo library
+    group: media
+    order: 5
+  - name: navidrome
+    url: http://127.0.0.1:18199
+    title: Navidrome
+    description: Music streaming
+    group: media
+    order: 6
+
+  # home
+  - name: home-assistant
+    url: http://127.0.0.1:18191/healthy?delay=85
+    title: Home Assistant
+    description: Smart home automation
+    group: home
+    order: 1
+  - name: pihole
+    url: http://127.0.0.1:18191/healthy?delay=12
+    title: Pi-hole
+    description: Network-wide ad blocking
+    group: home
+    order: 2
+  - name: nextcloud
+    url: http://127.0.0.1:18191/healthy?delay=420
+    title: Nextcloud
+    description: Files, calendar and contacts
+    group: home
+    order: 3
+  - name: paperless
+    url: http://127.0.0.1:18191/healthy?delay=150
+    title: Paperless
+    description: Document archive
+    group: home
+    order: 4
+  - name: node-red
+    url: http://127.0.0.1:18191/unstable?delay=60
+    title: Node-RED
+    description: Automation flows
+    group: home
+    order: 5
+  - name: n8n
+    url: http://127.0.0.1:18191/healthy?delay=100
+    title: n8n
+    description: Workflow automation
+    group: home
+    order: 6
+
+  # infrastructure
+  - name: proxmox
+    url: http://127.0.0.1:18191/healthy?delay=160
+    title: Proxmox
+    description: Virtualisation hosts
+    group: infrastructure
+    order: 1
+  - name: truenas
+    url: http://127.0.0.1:18191/healthy?delay=210
+    title: TrueNAS
+    description: Network storage
+    group: infrastructure
+    order: 2
+  - name: unifi
+    url: http://127.0.0.1:18191/degraded
+    title: UniFi
+    description: Network controller
+    group: infrastructure
+    order: 3
+  - name: opnsense
+    url: http://127.0.0.1:18191/unchecked
+    title: OPNsense
+    description: Firewall and router
+    group: infrastructure
+    order: 4
+    health: false
+  - name: ipmi-rack-1
+    url: http://127.0.0.1:18191/unchecked
+    title: Rack 1 IPMI
+    description: Out-of-band management, not health-checked
+    group: infrastructure
+    order: 5
+    health: false
+  - name: printer
+    url: http://127.0.0.1:18199
+    title: Office Printer
+    description: Unreachable since the office move
+    group: infrastructure
+    order: 6

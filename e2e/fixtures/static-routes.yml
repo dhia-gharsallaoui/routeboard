@@ -1,0 +1,44 @@
+# Routes served by the standalone e2e tier. Every URL points at the fake
+# upstream (fixtures/upstream.mjs, port 18181); the expected health of each
+# route is noted next to it and asserted in tests/standalone.
+routes:
+  - name: grafana # healthy
+    url: http://127.0.0.1:18181/healthy
+    title: Grafana
+    description: Metrics and dashboards
+    group: monitoring
+    order: 1
+
+  - name: prometheus # healthy until a test flips /flaky
+    url: http://127.0.0.1:18181/flaky
+    title: Prometheus
+    description: Time series database
+    group: monitoring
+    order: 2
+
+  - name: wiki # degraded: 401 on HEAD /
+    url: http://127.0.0.1:18181/degraded
+    title: Team Wiki
+    description: Behind an auth wall
+    group: tools
+
+  - name: vault # healthy only if healthPath and healthMethod are honoured
+    url: http://127.0.0.1:18181/secure
+    title: Vault
+    description: Secrets, probed on its own health endpoint
+    group: tools
+    healthPath: /secure-health
+    healthMethod: GET
+
+  - name: legacy-api # unhealthy: 500
+    url: http://127.0.0.1:18181/down
+    title: Legacy API
+    group: tools
+
+  - name: printer # unhealthy: nothing listens on this port; title and group use defaults
+    url: http://127.0.0.1:18199
+
+  - name: nas # unknown: health checks disabled, must never be probed
+    url: http://127.0.0.1:18181/unchecked
+    title: NAS
+    health: false
