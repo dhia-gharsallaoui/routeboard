@@ -78,6 +78,67 @@ routes:
 	}
 }
 
+func TestLoadHealthPathAndMethod(t *testing.T) {
+	path := writeFile(t, `
+routes:
+  - name: explicit
+    url: https://192.168.1.10:8006/ui
+    healthPath: /api/health?verbose=1
+    healthMethod: get
+  - name: relative
+    url: http://192.168.1.11
+    healthPath: healthz
+    healthMethod: OPTIONS
+  - name: defaults
+    url: http://192.168.1.12
+  - name: blank
+    url: http://192.168.1.13
+    healthPath: "   "
+    healthMethod: "  "
+  - name: colon
+    url: http://192.168.1.14
+    healthPath: "  health:check  "
+  - name: query-only
+    url: http://192.168.1.15
+    healthPath: "?v=1"
+`)
+	routes, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+
+	tests := []struct {
+		name       string
+		wantPath   string
+		wantMethod string
+	}{
+		{"explicit", "/api/health?verbose=1", "GET"},
+		{"relative", "/healthz", "OPTIONS"},
+		// Unset values stay empty so the checker applies its own defaults.
+		{"defaults", "", ""},
+		{"blank", "", ""},
+		{"colon", "/health:check", ""},
+		{"query-only", "/?v=1", ""},
+	}
+	if len(routes) != len(tests) {
+		t.Fatalf("len(routes) = %d, want %d", len(routes), len(tests))
+	}
+	for i, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := routes[i]
+			if r.Name != tt.name {
+				t.Fatalf("Name = %q, want %q", r.Name, tt.name)
+			}
+			if r.HealthPath != tt.wantPath {
+				t.Errorf("HealthPath = %q, want %q", r.HealthPath, tt.wantPath)
+			}
+			if r.HealthMethod != tt.wantMethod {
+				t.Errorf("HealthMethod = %q, want %q", r.HealthMethod, tt.wantMethod)
+			}
+		})
+	}
+}
+
 func TestLoadErrors(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -89,6 +150,11 @@ func TestLoadErrors(t *testing.T) {
 		{"duplicate name", "routes:\n  - name: a\n    url: http://x\n  - name: a\n    url: http://y\n", "duplicate name"},
 		{"invalid url", "routes:\n  - name: a\n    url: '://nope'\n", "invalid url"},
 		{"url without scheme", "routes:\n  - name: a\n    url: 192.168.1.10:8006\n", "invalid url"},
+		{"unsupported health method", "routes:\n  - name: a\n    url: http://x\n    healthMethod: POST\n", "invalid healthMethod"},
+		{"health path with scheme", "routes:\n  - name: a\n    url: http://x\n    healthPath: http://evil.example.com/health\n", "invalid healthPath"},
+		{"health path with host", "routes:\n  - name: a\n    url: http://x\n    healthPath: //evil.example.com/health\n", "invalid healthPath"},
+		{"health path with fragment", "routes:\n  - name: a\n    url: http://x\n    healthPath: /health#top\n", "invalid healthPath"},
+		{"health path with bad escape", "routes:\n  - name: a\n    url: http://x\n    healthPath: /h%zz\n", "invalid healthPath"},
 		{"empty file", "routes: []\n", "no routes"},
 		{"malformed yaml", "routes: [oops\n", "parse static routes"},
 	}
