@@ -4,12 +4,13 @@ import type { Route } from "../types";
 interface UseKeyboardNavOptions {
 	routes: Route[];
 	disabled: boolean;
-	searchInputRef: React.RefObject<HTMLInputElement | null>;
+	/** Every rendered search input; "/" focuses whichever one is currently visible. */
+	searchInputRefs: React.RefObject<HTMLInputElement | null>[];
 	onSelectRoute: (id: string) => void;
 	onToggleFavorite: (id: string) => void;
 }
 
-export function useKeyboardNav({ routes, disabled, searchInputRef, onSelectRoute, onToggleFavorite }: UseKeyboardNavOptions) {
+export function useKeyboardNav({ routes, disabled, searchInputRefs, onSelectRoute, onToggleFavorite }: UseKeyboardNavOptions) {
 	const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
 	// Reset focus when routes change
@@ -37,7 +38,9 @@ export function useKeyboardNav({ routes, disabled, searchInputRef, onSelectRoute
 			switch (e.key) {
 				case "/":
 					e.preventDefault();
-					searchInputRef.current?.focus();
+					// The layout renders a desktop and a mobile search box and hides one
+					// with CSS; a hidden input (no offsetParent) cannot take focus.
+					searchInputRefs.find((ref) => ref.current?.offsetParent != null)?.current?.focus();
 					break;
 				case "j":
 					e.preventDefault();
@@ -73,7 +76,7 @@ export function useKeyboardNav({ routes, disabled, searchInputRef, onSelectRoute
 					break;
 			}
 		},
-		[disabled, routes, focusedIndex, searchInputRef, onSelectRoute, onToggleFavorite],
+		[disabled, routes, focusedIndex, searchInputRefs, onSelectRoute, onToggleFavorite],
 	);
 
 	useEffect(() => {

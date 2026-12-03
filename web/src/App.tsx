@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
 import { EmptyState } from "./components/EmptyState";
 import { Layout } from "./components/Layout";
@@ -20,6 +20,8 @@ function App() {
 	const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
 	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 	const searchInputRef = useRef<HTMLInputElement>(null);
+	const mobileSearchInputRef = useRef<HTMLInputElement>(null);
+	const searchInputRefs = useMemo(() => [searchInputRef, mobileSearchInputRef], []);
 
 	const selectedRoute = selectedRouteId ? (allRoutes.find((r) => r.id === selectedRouteId) ?? null) : null;
 
@@ -28,7 +30,7 @@ function App() {
 	const { focusedRouteId } = useKeyboardNav({
 		routes,
 		disabled: !!selectedRoute || commandPaletteOpen,
-		searchInputRef,
+		searchInputRefs,
 		onSelectRoute: handleSelectRoute,
 		onToggleFavorite: toggle,
 	});
@@ -67,6 +69,7 @@ function App() {
 				dark={dark}
 				onToggleTheme={toggleTheme}
 				searchInputRef={searchInputRef}
+				mobileSearchInputRef={mobileSearchInputRef}
 				onOpenCommandPalette={() => setCommandPaletteOpen(true)}
 			>
 				{loading ? (
