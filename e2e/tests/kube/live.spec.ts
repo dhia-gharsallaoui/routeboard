@@ -44,7 +44,7 @@ test.describe("live cluster changes", () => {
 	test("adds, renames and removes a route as the Ingress changes, without a reload", async ({ page }) => {
 		const dashboard = new Dashboard(page);
 		await dashboard.open();
-		await dashboard.expectRouteCount(6);
+		await dashboard.expectServiceCount(6);
 
 		let navigations = 0;
 		page.on("framenavigated", (frame) => {
@@ -52,24 +52,24 @@ test.describe("live cluster changes", () => {
 		});
 
 		applyManifest(LIVE_INGRESS);
-		await expect(dashboard.card("Live Added")).toBeVisible();
-		await expect(dashboard.card("Live Added")).toContainText("live.e2e.test");
-		await dashboard.expectRouteCount(7);
+		await expect(dashboard.row("Live Added")).toBeVisible();
+		await expect(dashboard.row("Live Added")).toContainText("live.e2e.test");
+		await dashboard.expectServiceCount(7);
 
 		kubectl(["annotate", "ingress", "live-added", "-n", "apps", "--overwrite", "routeboard.io/title=Renamed Live"]);
-		await expect(dashboard.card("Renamed Live")).toBeVisible();
-		await expect(dashboard.card("Live Added")).toHaveCount(0);
+		await expect(dashboard.row("Renamed Live")).toBeVisible();
+		await expect(dashboard.row("Live Added")).toHaveCount(0);
 
 		kubectl(["annotate", "ingress", "live-added", "-n", "apps", "--overwrite", "routeboard.io/hidden=true"]);
-		await expect(dashboard.card("Renamed Live")).toHaveCount(0);
-		await dashboard.expectRouteCount(6);
+		await expect(dashboard.row("Renamed Live")).toHaveCount(0);
+		await dashboard.expectServiceCount(6);
 
 		kubectl(["annotate", "ingress", "live-added", "-n", "apps", "--overwrite", "routeboard.io/hidden=false"]);
-		await expect(dashboard.card("Renamed Live")).toBeVisible();
+		await expect(dashboard.row("Renamed Live")).toBeVisible();
 
 		kubectl(["delete", "ingress", "live-added", "-n", "apps"]);
-		await expect(dashboard.card("Renamed Live")).toHaveCount(0);
-		await dashboard.expectRouteCount(6);
+		await expect(dashboard.row("Renamed Live")).toHaveCount(0);
+		await dashboard.expectServiceCount(6);
 
 		expect(navigations).toBe(0);
 	});
@@ -78,7 +78,7 @@ test.describe("live cluster changes", () => {
 		const dashboard = new Dashboard(page);
 		await dashboard.open();
 
-		const openUrl = dashboard.card("Radio").getByTitle("Open URL");
+		const openUrl = dashboard.row("Radio").getByRole("link", { name: "Open Radio" });
 		await expect(openUrl).toHaveAttribute("href", "http://radio.e2e.test");
 
 		kubectl([
@@ -98,7 +98,7 @@ test.describe("live cluster changes", () => {
 		const dashboard = new Dashboard(page);
 		await dashboard.open();
 
-		const openUrl = dashboard.card("Jellyfin").getByTitle("Open URL");
+		const openUrl = dashboard.row("Jellyfin").getByRole("link", { name: "Open Jellyfin" });
 		await expect(openUrl).toHaveAttribute("href", "https://jellyfin.e2e.test");
 
 		// Turn the "edge" listener into plain HTTP: the route itself is untouched.

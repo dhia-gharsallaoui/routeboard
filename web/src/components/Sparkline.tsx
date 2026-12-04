@@ -1,39 +1,33 @@
 interface SparklineProps {
-	history: string[];
+	values: number[];
 	width?: number;
 	height?: number;
+	className?: string;
+	/** Draw the line in from left to right on mount. */
+	draw?: boolean;
 }
 
-const colors: Record<string, string> = {
-	healthy: "#34d399",
-	degraded: "#f59e0b",
-	unhealthy: "#ef4444",
-	unknown: "#3d3d4e",
-};
-
-export function Sparkline({ history, width = 48, height = 12 }: SparklineProps) {
-	if (!history || history.length < 2) return null;
-
-	const barWidth = Math.max(1, width / history.length);
-	const gap = 0.5;
-	const healthyCount = history.filter((h) => h === "healthy").length;
-	const uptime = Math.round((healthyCount / history.length) * 100);
-
+/** Tiny trend line; colour comes from `currentColor`. */
+export function Sparkline({ values, width = 56, height = 20, className, draw = false }: SparklineProps) {
+	if (values.length < 2) return null;
+	const pts = values.slice(-20);
+	const min = Math.min(...pts);
+	const range = Math.max(...pts) - min || 1;
+	const points = pts
+		.map((v, i) => `${((i / (pts.length - 1)) * width).toFixed(1)},${(height - 1 - ((v - min) / range) * (height - 2)).toFixed(1)}`)
+		.join(" ");
 	return (
-		<span title={`${uptime}% uptime (last ${history.length} checks)`} className="inline-flex items-center">
-			<svg width={width} height={height} className="rounded-sm overflow-hidden" role="img" aria-label="Uptime sparkline">
-				{history.map((status, i) => (
-					<rect
-						key={`${i}-${status}`}
-						x={i * barWidth + gap / 2}
-						y={0}
-						width={Math.max(0.5, barWidth - gap)}
-						height={height}
-						fill={colors[status] || colors.unknown}
-						rx={0.5}
-					/>
-				))}
-			</svg>
-		</span>
+		<svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={className} aria-hidden="true">
+			<polyline
+				points={points}
+				pathLength={1}
+				className={draw ? "rb-draw" : undefined}
+				fill="none"
+				stroke="currentColor"
+				strokeOpacity={0.6}
+				strokeWidth={1.4}
+				vectorEffect="non-scaling-stroke"
+			/>
+		</svg>
 	);
 }
