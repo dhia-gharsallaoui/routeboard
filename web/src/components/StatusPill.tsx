@@ -9,7 +9,7 @@ const STYLE: Record<Health, { bg: string; fg: string; dot: string }> = {
 };
 
 export function StatusDot({ health }: { health: Health }) {
-	return <span className="rb-dot" style={{ background: STYLE[health].dot }} aria-hidden="true" />;
+	return <span className="rb-dot" style={{ background: (STYLE[health] ?? STYLE.unknown).dot }} aria-hidden="true" />;
 }
 
 export function StatusPill({ health, label }: { health: Health; label?: string }) {

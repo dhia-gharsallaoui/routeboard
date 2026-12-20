@@ -8,6 +8,19 @@ test.describe("health checks", () => {
 		await setFlakyStatus(200);
 	});
 
+	test("renders routes that have no health yet as pending", async ({ page }) => {
+		// Cluster routes come back with an empty health until their first check.
+		await page.route("**/api/routes", async (route) => {
+			const routes = (await (await route.fetch()).json()) as Record<string, unknown>[];
+			await route.fulfill({ json: routes.map((r) => ({ ...r, health: "", healthHistory: undefined, healthCheckedAt: undefined })) });
+		});
+		const dashboard = new Dashboard(page);
+		await dashboard.open();
+
+		await expect(dashboard.serviceNames).toHaveCount(7);
+		await expect(dashboard.status("Grafana")).toHaveText("Pending");
+	});
+
 	test("maps upstream responses to operational, degraded, down and not monitored", async ({ page }) => {
 		const dashboard = new Dashboard(page);
 		await dashboard.open();
