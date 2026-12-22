@@ -18,6 +18,9 @@ export interface Route {
 	labels?: Record<string, string>;
 	createdAt: string;
 	updatedAt: string;
+	healthDisabled?: boolean;
+	healthPath?: string;
+	healthMethod?: string;
 	health: "unknown" | "healthy" | "degraded" | "unhealthy";
 	healthCheckedAt?: string;
 	healthHistory?: string[];

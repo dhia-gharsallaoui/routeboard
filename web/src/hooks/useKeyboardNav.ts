@@ -1,88 +1,75 @@
-import { useCallback, useEffect, useState } from "react";
+import { type RefObject, useEffect } from "react";
 import type { Route } from "../types";
 
 interface UseKeyboardNavOptions {
+	/** Routes in the order they are displayed. */
 	routes: Route[];
+	selectedId: string | null;
 	disabled: boolean;
-	/** Every rendered search input; "/" focuses whichever one is currently visible. */
-	searchInputRefs: React.RefObject<HTMLInputElement | null>[];
-	onSelectRoute: (id: string) => void;
-	onToggleFavorite: (id: string) => void;
+	searchInputRef: RefObject<HTMLInputElement | null>;
+	onSelect: (id: string | null) => void;
+	onOpen: (route: Route) => void;
+	onCopy: (route: Route) => void;
+	onTogglePin: (route: Route) => void;
 }
 
-export function useKeyboardNav({ routes, disabled, searchInputRefs, onSelectRoute, onToggleFavorite }: UseKeyboardNavOptions) {
-	const [focusedIndex, setFocusedIndex] = useState<number>(-1);
-
-	// Reset focus when routes change
-	// biome-ignore lint/correctness/useExhaustiveDependencies: intentionally reset on routes.length change
+/**
+ * List shortcuts: j/k or ↑/↓ move the selection, o/Enter open, c copy, f pin, / search, Esc close.
+ */
+export function useKeyboardNav({ routes, selectedId, disabled, searchInputRef, onSelect, onOpen, onCopy, onTogglePin }: UseKeyboardNavOptions) {
 	useEffect(() => {
-		setFocusedIndex(-1);
-	}, [routes.length]);
-
-	const focusedRouteId = focusedIndex >= 0 && focusedIndex < routes.length ? routes[focusedIndex].id : null;
-
-	const handleKeyDown = useCallback(
-		(e: KeyboardEvent) => {
-			if (disabled) return;
-
-			// Don't capture when in input/textarea
-			const tag = (e.target as HTMLElement).tagName;
-			if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-				if (e.key === "Escape") {
-					(e.target as HTMLElement).blur();
-					e.preventDefault();
-				}
+		if (disabled) return;
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			const el = document.activeElement as HTMLElement | null;
+			const inField = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+			if (inField) {
+				if (e.key === "Escape") el?.blur();
 				return;
 			}
+
+			const index = selectedId ? routes.findIndex((r) => r.id === selectedId) : -1;
+			const selected = index >= 0 ? routes[index] : null;
+			const move = (delta: number) => {
+				if (routes.length === 0) return;
+				const next = index < 0 ? (delta > 0 ? 0 : routes.length - 1) : (index + delta + routes.length) % routes.length;
+				onSelect(routes[next].id);
+			};
 
 			switch (e.key) {
 				case "/":
 					e.preventDefault();
-					// The layout renders a desktop and a mobile search box and hides one
-					// with CSS; a hidden input (no offsetParent) cannot take focus.
-					searchInputRefs.find((ref) => ref.current?.offsetParent != null)?.current?.focus();
+					searchInputRef.current?.focus();
 					break;
 				case "j":
+				case "ArrowDown":
 					e.preventDefault();
-					setFocusedIndex((prev) => Math.min(prev + 1, routes.length - 1));
+					move(1);
 					break;
 				case "k":
+				case "ArrowUp":
 					e.preventDefault();
-					setFocusedIndex((prev) => Math.max(prev - 1, 0));
-					break;
-				case "Enter":
-					if (focusedIndex >= 0 && focusedIndex < routes.length) {
-						e.preventDefault();
-						onSelectRoute(routes[focusedIndex].id);
-					}
-					break;
-				case "o":
-					if (focusedIndex >= 0 && focusedIndex < routes.length) {
-						const url = routes[focusedIndex].url;
-						if (url) {
-							e.preventDefault();
-							window.open(url, "_blank", "noopener,noreferrer");
-						}
-					}
-					break;
-				case "f":
-					if (focusedIndex >= 0 && focusedIndex < routes.length) {
-						e.preventDefault();
-						onToggleFavorite(routes[focusedIndex].id);
-					}
+					move(-1);
 					break;
 				case "Escape":
-					setFocusedIndex(-1);
+					if (selectedId) onSelect(null);
+					break;
+				case "o":
+				case "Enter":
+					if (selected && (e.target as HTMLElement).tagName !== "BUTTON" && (e.target as HTMLElement).tagName !== "A") {
+						e.preventDefault();
+						onOpen(selected);
+					}
+					break;
+				case "c":
+					if (selected) onCopy(selected);
+					break;
+				case "f":
+					if (selected) onTogglePin(selected);
 					break;
 			}
-		},
-		[disabled, routes, focusedIndex, searchInputRefs, onSelectRoute, onToggleFavorite],
-	);
-
-	useEffect(() => {
-		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [handleKeyDown]);
-
-	return { focusedRouteId };
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [routes, selectedId, disabled, searchInputRef, onSelect, onOpen, onCopy, onTogglePin]);
 }

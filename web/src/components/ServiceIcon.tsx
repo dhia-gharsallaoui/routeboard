@@ -103,12 +103,24 @@ function BrandIcon({ slug, fallbackPath, size, className }: { slug: string; fall
 			height={size}
 			className={className}
 			fill={icon.color || "currentColor"}
+			data-low-contrast={icon.color && luminance(icon.color) < 0.12 ? "" : undefined}
 			role="img"
 			aria-label="Service icon"
 		>
 			<path d={icon.path} />
 		</svg>
 	);
+}
+
+// Relative luminance of a #rgb/#rrggbb colour; very dark brand colours are lifted in dark mode via CSS
+function luminance(hex: string): number {
+	let h = hex.replace("#", "");
+	if (h.length === 3) h = [...h].map((c) => c + c).join("");
+	const [r, g, b] = [0, 2, 4].map((i) => {
+		const v = Number.parseInt(h.slice(i, i + 2), 16) / 255;
+		return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
 // Map service name patterns to Simple Icons slugs

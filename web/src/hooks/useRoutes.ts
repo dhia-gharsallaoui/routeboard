@@ -16,8 +16,9 @@ export function useRoutes() {
 	const fetchRoutes = useCallback(async () => {
 		try {
 			const res = await fetch("/api/routes");
-			const data = await res.json();
-			setAllRoutes(data || []);
+			const data: Route[] = (await res.json()) || [];
+			// Cluster routes have an empty health until their first check.
+			setAllRoutes(data.map((r) => (r.health ? r : { ...r, health: "unknown" })));
 		} catch (err) {
 			console.error("Failed to fetch routes:", err);
 		} finally {

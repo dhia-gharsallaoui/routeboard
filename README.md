@@ -1,8 +1,25 @@
-# RouteBoard
+<p align="center">
+  <img src="docs/logo.svg" width="76" height="76" alt="">
+</p>
 
-**A Kubernetes-native Service Entry Portal that auto-discovers your Ingress and HTTPRoute resources and generates a beautiful, real-time dashboard.**
+<h1 align="center">RouteBoard</h1>
 
-![RouteBoard Dashboard](docs/screenshots/hero-dark.png)
+<p align="center">
+  <b>Every service in your cluster, on one live page.</b><br>
+  RouteBoard discovers your Ingress and HTTPRoute resources, checks the health of each service<br>
+  and keeps a real-time portal up to date. Install it with Helm; there is nothing to configure.
+</p>
+
+<p align="center">
+  <a href="https://github.com/dhia-gharsallaoui/routeboard/actions/workflows/go.yml"><img src="https://github.com/dhia-gharsallaoui/routeboard/actions/workflows/go.yml/badge.svg" alt="Go build"></a>
+  <a href="https://github.com/dhia-gharsallaoui/routeboard/actions/workflows/web.yml"><img src="https://github.com/dhia-gharsallaoui/routeboard/actions/workflows/web.yml/badge.svg" alt="Web build"></a>
+  <a href="https://github.com/dhia-gharsallaoui/routeboard/releases"><img src="https://img.shields.io/github/v/release/dhia-gharsallaoui/routeboard?color=5b5bd6" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/dhia-gharsallaoui/routeboard?color=5b5bd6" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" width="100%" alt="RouteBoard in action: the dashboard loads, a service goes down and shows up as an incident, the list is filtered to services that are down, the command menu jumps to a service, and the theme switches to light">
+</p>
 
 ## Why?
 
@@ -26,20 +43,26 @@ Existing tools didn't fit: [Backstage](https://backstage.io/) is too heavy, [Hom
 - **Real-time updates** — Server-Sent Events push changes to the browser instantly
 - **Gateway API first-class** — supports both `networking.k8s.io/v1 Ingress` and `gateway.networking.k8s.io/v1 HTTPRoute`
 - **Dark & light mode** — with localStorage persistence
-- **Grid & list views** — switch between card grid and compact list
-- **Search & filter** — by name, namespace, or health status
+- **Service console** — services grouped by team or area, with the last 30 health checks, response-time trends and a detail panel for each one
+- **Incidents at a glance** — overall availability, what is down or degraded right now, and a jump straight to it
+- **Keyboard first** — `⌘K` command menu, `j`/`k` to move, `o` to open, `c` to copy the URL, `f` to pin, `/` to filter
+- **Search & filter** — by name, host, namespace, group or health status; pin the services you use most
 - **Click-to-copy URLs** — one click to copy any service URL to clipboard
 - **Lightweight** — single Go binary (~69MB with embedded frontend), <30MB memory usage
 
 ## Screenshots
 
-| Dark Mode | Light Mode |
+| Dark | Light |
 |---|---|
-| ![Dark](docs/screenshots/hero-dark.png) | ![Light](docs/screenshots/hero-light.png) |
+| ![The dashboard in dark mode, with a service's details open](docs/screenshots/hero-dark.png) | ![The dashboard in light mode](docs/screenshots/hero-light.png) |
 
-| List View | Search |
+| Service details | Command menu |
 |---|---|
-| ![List](docs/screenshots/list-view.png) | ![Search](docs/screenshots/search.png) |
+| ![Details of a service that is down: availability, the last 30 checks and response times](docs/screenshots/details.png) | ![The command menu, opened with Cmd+K](docs/screenshots/command-menu.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" width="560" alt="RouteBoard on a phone: the service list and a service's details">
+</p>
 
 ## Quick Start
 
